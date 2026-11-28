@@ -142,3 +142,35 @@ def test_cli_never_calls_pending_work_submission_ready():
     report = json.loads(result.stdout)
     assert result.returncode == (2 if report["status"] == "pending" else 0)
     assert bool(report["pending"]) == (report["status"] == "pending")
+
+
+def test_kept_v1_cannot_hide_a_broken_registered_v2_artifact(monkeypatch):
+    import importlib
+    from types import SimpleNamespace
+
+    checks = importlib.import_module('mp299_ops.final_check')
+    real_factory = checks.MlflowClient
+    real_loader = checks.mlflow.sklearn.load_model
+
+    class WithBrokenV2:
+        def __init__(self):
+            self.actual = real_factory()
+
+        def __getattr__(self, name):
+            return getattr(self.actual, name)
+
+        def search_model_versions(self, query):
+            return [SimpleNamespace(version='1'), SimpleNamespace(version='2')]
+
+        def get_model_version(self, name, version):
+            return self.actual.get_model_version(name, '1')  # same valid run metadata
+
+    def load(uri):
+        if uri.endswith('/2'):
+            raise FileNotFoundError('missing candidate artifact')
+        return real_loader(uri)
+
+    monkeypatch.setattr(checks, 'MlflowClient', WithBrokenV2)
+    monkeypatch.setattr(checks.mlflow.sklearn, 'load_model', load)
+    with pytest.raises(FileNotFoundError, match='missing candidate artifact'):
+        checks.final_check()

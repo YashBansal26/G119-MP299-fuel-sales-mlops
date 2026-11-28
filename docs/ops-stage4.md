@@ -81,7 +81,9 @@ The checker verifies:
 - Registry champion version agrees with findings and the shipped pipeline
   agrees with that champion on every one of the 250 holdout inputs.
 - Registered v1 still points to the preserved Stage 2 winning run; registered
-  v1/v2 runs contain the original training hash and a finite MAE metric.
+  v1/v2 runs contain the original training hash and a finite MAE metric. Both
+  version artifacts must load and produce finite holdout output, even if v1
+  is retained.
 - All zone scores are finite/nonnegative; the recorded worst zone has maximal
   MAE; the decision and champion obey the **15%** reduction rule. A zero-error
   v1 stays selected. Merely deciding to keep v1 does not remove the requirement
@@ -130,7 +132,7 @@ For CI-style preflight without raw files:
 PYTHONPATH=src python -m mp299_ops.final_check --allow-pending
 ```
 
-Local validation passed **62 tests**, the Kubernetes contract checker and the
+Local validation passed **63 tests**, the Kubernetes contract checker and the
 current v1 API/joblib/champion smoke test (16220.040503070559 L/day).
 
 The push workflow runs the full tests, Kubernetes contract checker and this

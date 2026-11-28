@@ -149,17 +149,22 @@ def final_check(root: Path = ROOT, with_data: bool = False):
         v1 = client.get_model_version(name, "1")
         if v1.run_id != summary["best"]["run_id"]:
             raise ValueError("Registered v1 no longer matches the preserved Stage 2 run")
-        for number in ({1, 2} & versions):
+        models = {}
+        for number in sorted({1, 2} & versions):
             model_version = client.get_model_version(name, str(number))
             run = client.get_run(model_version.run_id)
             if run.data.params.get("data_sha256") != evidence["train_sha256"]:
                 raise ValueError(f"v{number} run is missing the original training hash")
             if not any("mae" in k.lower() and _score(v) for k, v in run.data.metrics.items()):
                 raise ValueError(f"v{number} run is missing a finite MAE metric")
+            # A kept v1 must not hide a missing/broken v2 comparison artifact.
+            models[number] = mlflow.sklearn.load_model(f"models:/{name}/{number}")
+            predictions = np.asarray(models[number].predict(holdout[features]), dtype=float)
+            if predictions.shape != (len(holdout),) or not np.isfinite(predictions).all():
+                raise ValueError(f"v{number} artifact cannot predict the holdout inputs")
         data_evaluation = None
         if with_data:
             audit_repository(root)  # Original DVC bytes and all PSI values are recalculated.
-            models = {n: mlflow.sklearn.load_model(f"models:/{name}/{n}") for n in ({1, 2} & versions)}
             data_evaluation = _compare_later(pd.read_csv(root / params["data"]["later"]), models,
                                              params, findings["monitoring"])
     finally:
