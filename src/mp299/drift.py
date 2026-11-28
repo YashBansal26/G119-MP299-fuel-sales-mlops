@@ -1,0 +1,67 @@
+"""Drift check: PSI (Population Stability Index) per numeric column.
+
+Reference = cleaned train.csv (Jan-Jun 2026), current = later.csv (Jul-Aug 2026).
+10 bins, edges taken from the reference data.
+
+    PSI = sum over bins of (cur% - ref%) * ln(cur% / ref%)
+
+Rule of thumb: < 0.1 stable, 0.1-0.25 moderate shift, > 0.25 big shift.
+
+Run from the repo root:   python -m mp299.drift
+"""
+from __future__ import annotations
+
+import json
+
+import numpy as np
+import pandas as pd
+
+from mp299.cleaning import clean
+from mp299.config import ROOT, data_path, load_params
+
+EPS = 1e-4  # stops log(0) when a bin is empty
+
+
+def bin_edges(reference: pd.Series, bins: int = 10, method: str = "quantile") -> np.ndarray:
+    ref = reference.dropna().to_numpy(dtype=float)
+    if method == "quantile":
+        edges = np.unique(np.quantile(ref, np.linspace(0, 1, bins + 1)))
+    else:  # equal-width bins over the reference range
+        edges = np.linspace(ref.min(), ref.max(), bins + 1)
+    edges[0], edges[-1] = -np.inf, np.inf     # catch values outside the reference range
+    return edges
+
+
+def psi(reference: pd.Series, current: pd.Series, bins: int = 10, method: str = "quantile") -> float:
+    edges = bin_edges(reference, bins, method)
+    ref_pct = np.histogram(reference.dropna(), edges)[0] / reference.notna().sum()
+    cur_pct = np.histogram(current.dropna(), edges)[0] / current.notna().sum()
+    ref_pct = np.clip(ref_pct, EPS, None)
+    cur_pct = np.clip(cur_pct, EPS, None)
+    return float(np.sum((cur_pct - ref_pct) * np.log(cur_pct / ref_pct)))
+
+
+def psi_table(reference: pd.DataFrame, current: pd.DataFrame, columns: list[str],
+              bins: int = 10, method: str = "quantile") -> dict[str, float]:
+    return {c: round(psi(reference[c], current[c], bins, method), 4) for c in columns}
+
+
+def main() -> None:
+    params = load_params()
+    train, _ = clean(pd.read_csv(data_path("train", params)), params)
+    later = pd.read_csv(data_path("later", params))
+    numeric = params["features"]["numeric"]
+
+    table = psi_table(train, later, numeric)
+    worst = max(table, key=table.get)
+
+    out = ROOT / "reports" / "psi.json"
+    out.write_text(json.dumps({"psi": table, "most_drifted_feature": worst}, indent=2))
+    for c, v in sorted(table.items(), key=lambda kv: -kv[1]):
+        flag = "BIG" if v > 0.25 else "moderate" if v > 0.1 else "stable"
+        print(f"{c:22s} {v:8.4f}  {flag}")
+    print(f"most drifted: {worst}   (saved {out.relative_to(ROOT)})")
+
+
+if __name__ == "__main__":
+    main()
