@@ -84,3 +84,11 @@ JSON prediction events, privacy-preserving error logs, dedicated logging tests,
 and CI steps for Kubernetes contract validation, Docker build, readiness and
 real HTTP champion comparison. See [Stage 3 Ops](ops-stage3.md) for commands
 and verification limits. Stage 4 monitoring/retraining remains pending.
+
+## Stage 4 update — 29 November 2026
+
+Six-feature PSI has been independently verified, including a ten-bin fix for
+tied count quantiles. A read-only final checker validates registry/artifact,
+promotion and holdout consistency and explicitly reports incomplete team work.
+See [Stage 4 Ops](ops-stage4.md). Model retraining and selected-model API
+integration remain with the Model and Service leads.

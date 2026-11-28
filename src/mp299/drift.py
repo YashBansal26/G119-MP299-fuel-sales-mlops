@@ -1,7 +1,8 @@
 """Drift check: PSI (Population Stability Index) per numeric column.
 
 Reference = cleaned train.csv (Jan-Jun 2026), current = later.csv (Jul-Aug 2026).
-10 bins, edges taken from the reference data.
+10 bins, edges taken from the reference data. Tied quantiles fall back to
+equal-width bins so discrete/count features still use exactly ten bins.
 
     PSI = sum over bins of (cur% - ref%) * ln(cur% / ref%)
 
@@ -22,20 +23,40 @@ from mp299.config import ROOT, data_path, load_params
 EPS = 1e-4  # stops log(0) when a bin is empty
 
 
+def _values(series: pd.Series) -> np.ndarray:
+    values = series.dropna().to_numpy(dtype=float)
+    if not len(values) or not np.isfinite(values).all():
+        raise ValueError("PSI needs nonempty, finite numeric observations")
+    return values
+
+
 def bin_edges(reference: pd.Series, bins: int = 10, method: str = "quantile") -> np.ndarray:
-    ref = reference.dropna().to_numpy(dtype=float)
+    if isinstance(bins, bool) or not isinstance(bins, int) or bins < 2:
+        raise ValueError("bins must be an integer of at least two")
+    if method not in {"quantile", "width"}:
+        raise ValueError("method must be quantile or width")
+    ref = _values(reference)
     if method == "quantile":
         edges = np.unique(np.quantile(ref, np.linspace(0, 1, bins + 1)))
-    else:  # equal-width bins over the reference range
-        edges = np.linspace(ref.min(), ref.max(), bins + 1)
+    else:
+        edges = np.array([])
+    if len(edges) != bins + 1:
+        lo, hi = ref.min(), ref.max()
+        if lo == hi:
+            padding = max(abs(float(lo)) * 0.01, 0.5)
+            lo, hi = lo - padding, hi + padding
+        edges = np.linspace(lo, hi, bins + 1)
+    if not np.all(np.diff(edges) > 0):
+        raise ValueError("Reference range cannot produce distinct bin edges")
     edges[0], edges[-1] = -np.inf, np.inf     # catch values outside the reference range
     return edges
 
 
 def psi(reference: pd.Series, current: pd.Series, bins: int = 10, method: str = "quantile") -> float:
     edges = bin_edges(reference, bins, method)
-    ref_pct = np.histogram(reference.dropna(), edges)[0] / reference.notna().sum()
-    cur_pct = np.histogram(current.dropna(), edges)[0] / current.notna().sum()
+    ref, cur = _values(reference), _values(current)
+    ref_pct = np.histogram(ref, edges)[0] / len(ref)
+    cur_pct = np.histogram(cur, edges)[0] / len(cur)
     ref_pct = np.clip(ref_pct, EPS, None)
     cur_pct = np.clip(cur_pct, EPS, None)
     return float(np.sum((cur_pct - ref_pct) * np.log(cur_pct / ref_pct)))
