@@ -199,6 +199,34 @@ handoff values and responsibilities](docs/ops-stage4.md).
 
 Prepared with AI assistance.
 
+## Stage 4 — Model Lead completion (29 November 2026)
+
+V2 is now `mp299-fuel-sales@champion`. On the same last 90 date-sorted later
+rows, MAE decreased from **4180.815077** (v1) to **2850.265102 L/day** (v2):
+**31.8251% improvement**, meeting the 15% promotion rule. The worst-served
+v1 zone is **Industrial**, with MAE **8987.680732 L/day** on all later rows.
+
+V2 is Ridge (`alpha=0.1`), selected entirely within update data and refitted
+on the 1,000 repaired training rows plus the first 210 later rows. All final
+90 check rows remain outside fitting and selection. V1, its run and its
+original summary are preserved. `models/model.joblib` now contains v2.
+
+All **250 holdout predictions** are committed to
+`predictions/holdout_predictions.csv`, with exactly `record_id,prediction`.
+`reports/findings.yaml` is complete; the independent Ops readiness check
+passes with no pending outputs. See [the Stage 4 model report](docs/model-stage4.md)
+for scores, split evidence, registry IDs and reproduction commands.
+
+```powershell
+$env:PYTHONPATH="src"
+python -m pytest -q
+python -m mp299_ops.final_check
+python -m mp299.service_smoke
+```
+
+CI requires the completed Stage 4 gate, rebuilds the image and smoke-tests the
+selected champion. Course submission still requires each member's own form.
+
 ## Layout
 
 ```

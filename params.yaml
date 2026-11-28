@@ -65,3 +65,10 @@ training:
       model: gradient_boosting
       params: {n_estimators: 100, max_depth: 2, learning_rate: 0.1}
 
+retraining:
+  expected_later_sha256: 64549b26fcbfaec2fb55cc70b13479bcfc8a06ddbc206d3ef1d19dc1fea575d5
+  selection_update_fraction: 0.70
+  minimum_improvement: 0.15
+  results: reports/retraining_results.json
+  predictions: predictions/holdout_predictions.csv
+

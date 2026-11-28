@@ -1,4 +1,4 @@
-"""Verify one API prediction against both the shipped pipeline and v1 champion."""
+"""Verify the API against the selected champion and preserve v1 provenance."""
 from __future__ import annotations
 
 import argparse
@@ -17,6 +17,7 @@ from fastapi.testclient import TestClient
 from mlflow.tracking import MlflowClient
 
 from app.main import app
+from mp299.champion import selected_metadata
 from mp299.config import ROOT
 
 PAYLOAD = {
@@ -28,20 +29,23 @@ PAYLOAD = {
 
 def smoke_test(base_url: str | None = None) -> dict:
     """Raise on HTTP, model identity or prediction mismatch; never retrain."""
-    summary = json.loads((ROOT / "reports" / "training_results.json").read_text())
+    selected = selected_metadata(ROOT)
     model_path = ROOT / "models" / "model.joblib"
     model_hash = hashlib.sha256(model_path.read_bytes()).hexdigest()
-    if model_hash != summary["model_sha256"]:
-        raise AssertionError("Service model file differs from the verified v1 artifact")
+    if model_hash != selected["sha256"]:
+        raise AssertionError("Service model file differs from the verified selected artifact")
     features = pd.DataFrame([PAYLOAD])
     file_prediction = float(joblib.load(model_path).predict(features)[0])
     old_uri = mlflow.get_tracking_uri()
     try:
         mlflow.set_tracking_uri("sqlite:///" + (ROOT / "mlflow.db").as_posix())
         client = MlflowClient()
-        champion = client.get_model_version_by_alias(summary["registered_model_name"], "champion")
-        if int(champion.version) != 1 or champion.run_id != summary["best"]["run_id"]:
-            raise AssertionError("champion must refer to the verified Stage 2 v1 run")
+        name = selected["registered_model_name"]
+        if client.get_model_version(name, "1").run_id != selected["v1_run_id"]:
+            raise AssertionError("The preserved Stage 2 v1 run changed")
+        champion = client.get_model_version_by_alias(name, "champion")
+        if int(champion.version) != selected["version"] or champion.run_id != selected["run_id"]:
+            raise AssertionError("champion differs from the recorded selected model")
         pipeline = mlflow.sklearn.load_model(f"models:/{champion.name}@champion")
         champion_prediction = float(pipeline.predict(features)[0])
     finally:
@@ -60,7 +64,7 @@ def smoke_test(base_url: str | None = None) -> dict:
         raise AssertionError("API must return a finite numeric prediction")
     for expected in (file_prediction, champion_prediction):
         if not math.isclose(prediction, expected, rel_tol=1e-10, abs_tol=1e-6):
-            raise AssertionError("API prediction differs from the v1 model")
+            raise AssertionError("API prediction differs from the selected model")
     return {
         "status": "passed", "checked_at_utc": datetime.now(timezone.utc).isoformat(),
         "transport": "http" if base_url else "TestClient", "request": PAYLOAD,

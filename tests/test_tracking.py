@@ -14,6 +14,7 @@ import pandas as pd
 import pytest
 import yaml
 from mlflow.tracking import MlflowClient
+from mp299.champion import selected_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -44,7 +45,11 @@ def test_runs_have_comparable_metrics_and_original_data_hash(shipped_results):
         assert results["best"]["mae"] == min(r["mae"] for r in results["runs"])
     findings = yaml.safe_load((ROOT / "reports" / "findings.yaml").read_text())
     assert findings["tracking"]["best_run_id"] == results["best"]["run_id"]
-    assert hashlib.sha256((ROOT / "models" / "model.joblib").read_bytes()).hexdigest() == results["model_sha256"]
+    # The v1 snapshot remains immutable even when v2 becomes the service model.
+    v1_path = ROOT / "models/model_v1.joblib"
+    if not v1_path.exists():
+        v1_path = ROOT / "models/model.joblib"
+    assert hashlib.sha256(v1_path.read_bytes()).hexdigest() == results["model_sha256"]
 
 
 def test_registry_champion_loads_after_relocation(tmp_path, monkeypatch, shipped_results):
@@ -56,12 +61,18 @@ def test_registry_champion_loads_after_relocation(tmp_path, monkeypatch, shipped
         mlflow.set_tracking_uri("sqlite:///mlflow.db")
         client = MlflowClient()
         champion = client.get_model_version_by_alias(shipped_results["registered_model_name"], "champion")
-        assert int(champion.version) == 1
-        assert champion.run_id == shipped_results["best"]["run_id"]
+        selected = selected_metadata(ROOT)
+        assert client.get_model_version(champion.name, "1").run_id == shipped_results["best"]["run_id"]
+        assert int(champion.version) == selected["version"]
+        assert champion.run_id == selected["run_id"]
         download_uri = client.get_model_version_download_uri(champion.name, champion.version)
         assert Path(download_uri).resolve().is_relative_to(tmp_path)
         assert Path(champion.source).resolve().is_relative_to(tmp_path)
         registry_model = mlflow.sklearn.load_model(f"models:/{champion.name}@champion")
+        for run in shipped_results["runs"]:
+            artifact_uri = client.get_run(run["run_id"]).info.artifact_uri
+            assert Path(artifact_uri).resolve().is_relative_to(tmp_path)
+            assert Path(artifact_uri).is_dir()
         local_model = joblib.load(ROOT / "models" / "model.joblib")
         sample = pd.DataFrame({"highway_distance_km": [3.], "nearby_pumps": [5.],
                                "price_rs": [100.], "trucks_passing": [500.],

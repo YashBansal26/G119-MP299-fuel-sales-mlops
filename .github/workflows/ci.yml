@@ -29,8 +29,8 @@ jobs:
         run: python -m pytest -q
       - name: Validate MP299 Kubernetes contract
         run: python -m mp299_ops.deployment
-      - name: Audit Stage 4 handoff (pending is not final readiness)
-        run: python -m mp299_ops.final_check --allow-pending
+      - name: Require complete Stage 4 model and prediction evidence
+        run: python -m mp299_ops.final_check
       - name: Build MP299 API image
         run: docker build -t mp299-api:1.0 .
       - name: Start container and wait for readiness

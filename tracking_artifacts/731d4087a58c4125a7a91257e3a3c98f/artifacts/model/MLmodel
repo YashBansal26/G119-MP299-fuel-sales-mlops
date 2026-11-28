@@ -1,0 +1,30 @@
+artifact_path: model
+flavors:
+  python_function:
+    code: code
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.pkl
+    predict_fn: predict
+    python_version: 3.13.5
+  sklearn:
+    code: code
+    pickled_model: model.pkl
+    serialization_format: cloudpickle
+    sklearn_version: 1.6.1
+mlflow_version: 2.19.0
+model_size_bytes: 54578
+model_uuid: 2b79660a27094319ab59917496dedf60
+run_id: 731d4087a58c4125a7a91257e3a3c98f
+signature:
+  inputs: '[{"type": "double", "name": "highway_distance_km", "required": true}, {"type":
+    "double", "name": "nearby_pumps", "required": true}, {"type": "double", "name":
+    "price_rs", "required": true}, {"type": "double", "name": "trucks_passing", "required":
+    true}, {"type": "double", "name": "temp_c", "required": true}, {"type": "double",
+    "name": "staff", "required": true}, {"type": "string", "name": "ownership", "required":
+    true}, {"type": "string", "name": "zone", "required": true}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "float64", "shape": [-1]}}]'
+  params: null
+utc_time_created: '2026-11-28 20:52:09.064135'

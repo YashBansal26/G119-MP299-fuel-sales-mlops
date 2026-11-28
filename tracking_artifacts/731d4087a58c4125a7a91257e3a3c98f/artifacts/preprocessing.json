@@ -1,0 +1,19 @@
+{
+  "numeric_medians": {
+    "highway_distance_km": 7.515000000000001,
+    "nearby_pumps": 5.0,
+    "price_rs": 99.445,
+    "trucks_passing": 965.0,
+    "temp_c": 29.45,
+    "staff": 11.0
+  },
+  "numeric_scaler_means": {
+    "highway_distance_km": 7.5237685950413224,
+    "nearby_pumps": 4.969421487603306,
+    "price_rs": 99.79423966942149,
+    "trucks_passing": 987.5619834710744,
+    "temp_c": 28.87272727272727,
+    "staff": 11.358677685950413
+  },
+  "fitted_rows": 1210
+}

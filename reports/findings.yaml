@@ -41,7 +41,7 @@ tracking:
   experiment_name: "G119-MP299-fuel-sales"
   best_run_id: "a27d339a2edd44a4b2ccb441cec32afb"
   registered_model_name: "mp299-fuel-sales"
-  champion_version: 1
+  champion_version: 2
 
 monitoring:
   psi:                     # cleaned train.csv vs later.csv, 10 bins
@@ -53,11 +53,11 @@ monitoring:
     staff: 0.079
   most_drifted_feature: "temp_c"
   mae_by_group:            # v1 on later.csv, per value of zone
-    'Highway': null
-    'City': null
-    'Industrial': null
-  worst_served_group: null
-  mae_v1_on_check: null    # v1 on the last 30% of later.csv (by date)
-  mae_v2_on_check: null    # v2 on the same rows
-  decision: null           # promote or keep
+    'Highway': 1817.9755837746018
+    'City': 1898.9259880556035
+    'Industrial': 8987.680732177896
+  worst_served_group: "Industrial"
+  mae_v1_on_check: 4180.815076508079
+  mae_v2_on_check: 2850.26510171251
+  decision: "promote"
 

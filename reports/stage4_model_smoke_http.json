@@ -1,0 +1,28 @@
+{
+  "status": "passed",
+  "checked_at_utc": "2026-11-28T20:56:09.781501+00:00",
+  "transport": "http",
+  "request": {
+    "highway_distance_km": 2.5,
+    "nearby_pumps": 4,
+    "price_rs": 96.5,
+    "trucks_passing": 350,
+    "temp_c": 32,
+    "staff": 6,
+    "ownership": "private",
+    "zone": "Highway"
+  },
+  "health_status": 200,
+  "health_response": {
+    "status": "ok"
+  },
+  "prediction_status": 200,
+  "api_prediction": 16379.21924062445,
+  "joblib_prediction": 16379.21924062445,
+  "champion_prediction": 16379.21924062445,
+  "predictions_match": true,
+  "registered_model_name": "mp299-fuel-sales",
+  "champion_version": 2,
+  "champion_run_id": "731d4087a58c4125a7a91257e3a3c98f",
+  "model_sha256": "9fe11670dfe5810513f5fff2356b237fe22db23159ab7b8d7976f01c930e292a"
+}
