@@ -177,6 +177,28 @@ No Kubernetes cluster is deployed by this workflow.
 See [the Ops verification commands and viva notes](docs/ops-stage3.md).
 This Stage 3 Ops implementation and its tests were prepared with AI assistance.
 
+## Stage 4 — Ops monitoring and handoff
+
+Aryan independently verified all six PSI values from the original DVC-matching
+files. Repeated count-feature quantiles now fall back to exactly ten bins;
+`nearby_pumps` PSI is **0.1527** and `temp_c` remains most drifted (**3.5073**).
+`reports/ops-stage4-drift.json` contains the reference edges, counts and hashes.
+
+```bash
+PYTHONPATH=src python -m mp299_ops.monitoring  # original local CSVs required
+PYTHONPATH=src python -m mp299_ops.final_check --with-data
+```
+
+The read-only final checker verifies drift evidence, registry/artifact agreement,
+zone MAE, the 15% promotion rule and holdout output. **Exit 2 means pending team
+work.** CI uses `--allow-pending` for preflight and still prints every missing
+output; a green preflight does not mean Stage 4 is complete. Sakshi's v2,
+evaluation/decision fields and holdout CSV are currently pending. No model was
+retrained or promoted by this Ops contribution. See [Stage 4 commands, measured
+handoff values and responsibilities](docs/ops-stage4.md).
+
+Prepared with AI assistance.
+
 ## Layout
 
 ```

@@ -46,7 +46,7 @@ tracking:
 monitoring:
   psi:                     # cleaned train.csv vs later.csv, 10 bins
     highway_distance_km: 0.0378
-    nearby_pumps: 0.0898
+    nearby_pumps: 0.1527
     price_rs: 0.0578
     trucks_passing: 0.0291
     temp_c: 3.5073

@@ -1,0 +1,285 @@
+{
+  "psi": {
+    "highway_distance_km": 0.0378,
+    "nearby_pumps": 0.1527,
+    "price_rs": 0.0578,
+    "trucks_passing": 0.0291,
+    "temp_c": 3.5073,
+    "staff": 0.079
+  },
+  "most_drifted_feature": "temp_c",
+  "features": {
+    "highway_distance_km": {
+      "bins": 10,
+      "method": "quantile",
+      "interior_edges": [
+        1.4130000000000003,
+        2.818,
+        4.34,
+        5.83,
+        7.45,
+        9.106000000000003,
+        10.506000000000002,
+        12.074000000000002,
+        13.582
+      ],
+      "outer_edges": [
+        "-inf",
+        "+inf"
+      ],
+      "reference_counts": [
+        100,
+        100,
+        99,
+        100,
+        100,
+        101,
+        100,
+        100,
+        100,
+        100
+      ],
+      "current_counts": [
+        27,
+        37,
+        23,
+        20,
+        40,
+        29,
+        27,
+        33,
+        32,
+        32
+      ],
+      "psi": 0.03781881549288113
+    },
+    "nearby_pumps": {
+      "bins": 10,
+      "method": "width_fallback",
+      "interior_edges": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0
+      ],
+      "outer_edges": [
+        "-inf",
+        "+inf"
+      ],
+      "reference_counts": [
+        54,
+        78,
+        93,
+        96,
+        103,
+        185,
+        84,
+        93,
+        88,
+        126
+      ],
+      "current_counts": [
+        11,
+        32,
+        29,
+        29,
+        19,
+        26,
+        34,
+        38,
+        26,
+        56
+      ],
+      "psi": 0.15273688782338063
+    },
+    "price_rs": {
+      "bins": 10,
+      "method": "quantile",
+      "interior_edges": [
+        92.15899999999999,
+        94.03,
+        95.45,
+        97.242,
+        99.31,
+        101.472,
+        103.9,
+        106.024,
+        107.75
+      ],
+      "outer_edges": [
+        "-inf",
+        "+inf"
+      ],
+      "reference_counts": [
+        100,
+        97,
+        102,
+        101,
+        100,
+        100,
+        99,
+        101,
+        99,
+        101
+      ],
+      "current_counts": [
+        34,
+        27,
+        20,
+        24,
+        31,
+        28,
+        49,
+        27,
+        27,
+        33
+      ],
+      "psi": 0.05778792992757048
+    },
+    "trucks_passing": {
+      "bins": 10,
+      "method": "quantile",
+      "interior_edges": [
+        219.9,
+        386.0,
+        565.7,
+        769.4000000000001,
+        960.0,
+        1165.6000000000004,
+        1374.3000000000002,
+        1600.0,
+        1788.1
+      ],
+      "outer_edges": [
+        "-inf",
+        "+inf"
+      ],
+      "reference_counts": [
+        100,
+        99,
+        101,
+        100,
+        100,
+        100,
+        100,
+        97,
+        103,
+        100
+      ],
+      "current_counts": [
+        32,
+        24,
+        24,
+        25,
+        36,
+        29,
+        35,
+        34,
+        25,
+        36
+      ],
+      "psi": 0.02909654959941335
+    },
+    "temp_c": {
+      "bins": 10,
+      "method": "quantile",
+      "interior_edges": [
+        9.3,
+        13.6,
+        17.270000000000003,
+        21.9,
+        26.3,
+        30.4,
+        34.8,
+        38.720000000000006,
+        42.4
+      ],
+      "outer_edges": [
+        "-inf",
+        "+inf"
+      ],
+      "reference_counts": [
+        99,
+        100,
+        101,
+        98,
+        101,
+        99,
+        100,
+        102,
+        99,
+        101
+      ],
+      "current_counts": [
+        0,
+        0,
+        0,
+        0,
+        19,
+        24,
+        45,
+        22,
+        31,
+        159
+      ],
+      "psi": 3.5072790108642597
+    },
+    "staff": {
+      "bins": 10,
+      "method": "quantile",
+      "interior_edges": [
+        5.0,
+        7.0,
+        9.0,
+        10.0,
+        12.0,
+        13.0,
+        15.0,
+        16.0,
+        18.0
+      ],
+      "outer_edges": [
+        "-inf",
+        "+inf"
+      ],
+      "reference_counts": [
+        74,
+        112,
+        104,
+        54,
+        123,
+        125,
+        98,
+        68,
+        118,
+        124
+      ],
+      "current_counts": [
+        27,
+        43,
+        44,
+        19,
+        32,
+        19,
+        34,
+        17,
+        30,
+        35
+      ],
+      "psi": 0.07899255975228957
+    }
+  },
+  "status": "passed",
+  "checked_at_utc": "2026-11-28T19:33:03.304139+00:00",
+  "epsilon": 0.0001,
+  "empty_bin_policy": "floor each fraction at epsilon; no renormalization",
+  "reference_rows": 1000,
+  "current_rows": 300,
+  "train_sha256": "7d5e7fb87a385182fc2a2372e6cd4a5f8b48220316b37160299e895cc8e86711",
+  "later_sha256": "64549b26fcbfaec2fb55cc70b13479bcfc8a06ddbc206d3ef1d19dc1fea575d5"
+}

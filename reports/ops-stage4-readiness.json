@@ -1,0 +1,29 @@
+{
+  "status": "pending",
+  "checked_at_utc": "2026-11-28T19:33:06.423588+00:00",
+  "pending": [
+    "Model lead: v1 MAE for all three zones",
+    "Model lead: registered v2 and its MLflow artifacts",
+    "Model lead: same last-30% v1/v2 scores and promotion decision",
+    "Model lead: predictions/holdout_predictions.csv from the selected champion"
+  ],
+  "champion_version": 1,
+  "champion_run_id": "a27d339a2edd44a4b2ccb441cec32afb",
+  "model_sha256": "5461194f6b79e9cf83e742f6df8c035a01ad43a7179f8f44f42c1ab82e2c2906",
+  "champion_matches_shipped_model_on_holdout": true,
+  "holdout_rows": 250,
+  "raw_data_recomputed": true,
+  "data_evaluation": {
+    "mae_by_group": {
+      "City": 1898.9259880556035,
+      "Highway": 1817.9755837746015,
+      "Industrial": 8987.680732177896
+    },
+    "mae_v1_on_check": 4180.815076508079,
+    "update_rows": 210,
+    "check_rows": 90,
+    "update_ids_sha256": "48977137725957420607df39c06a02852bb01ab1af0fc1cef03b1b683e54703a",
+    "check_ids_sha256": "749fb557063ef941fa3b068582841537c8dbf687d8a59d186447df110f02d248",
+    "split_policy": "stable date sort; first floor(0.70*N) update, remaining check"
+  }
+}
