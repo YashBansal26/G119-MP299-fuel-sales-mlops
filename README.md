@@ -106,6 +106,22 @@ The existing `mp299.cleaning` command exports a fully imputed exploration CSV;
 training starts with raw data and applies the same fixed repair rules, then
 fits its imputer within the split to prevent validation leakage.
 
+## Stage 3 — data contract validation (Data Lead)
+
+`src/mp299/validation.py` checks that a batch of feature rows (an API request,
+`later.csv` or `holdout_features.csv`) is safe to send to the model.
+
+- **Errors** (data unusable): missing columns, blanks, unknown `ownership` /
+  `zone` values, the client's rules (`temp_c` above 75 °C, negative
+  `highway_distance_km`), and the `staff = 999` sentinel.
+- **Warnings** (usable, but different from training): values outside the range
+  seen in cleaned `train.csv`, which is a drift hint.
+
+```bash
+PYTHONPATH=src python -m mp299.validation data/raw/holdout_features.csv
+PYTHONPATH=src python -m pytest tests/test_validation.py -q
+```
+
 ## Stage 3 — prediction service
 
 From the repository root, install the requirements and start the API:
@@ -177,6 +193,32 @@ No Kubernetes cluster is deployed by this workflow.
 See [the Ops verification commands and viva notes](docs/ops-stage3.md).
 This Stage 3 Ops implementation and its tests were prepared with AI assistance.
 
+## Stage 4 — drift monitoring (Data Lead)
+
+`src/mp299/drift.py` measures PSI (Population Stability Index) for every
+numeric feature, comparing cleaned `train.csv` (Jan–Jun 2026) with `later.csv`
+(Jul–Aug 2026). It uses 10 bins whose edges come from the training data;
+if repeated quantiles collapse the bins, it falls back to ten equal-width bins.
+
+```bash
+PYTHONPATH=src python -m mp299.drift      # writes reports/psi.json
+PYTHONPATH=src python -m pytest tests/test_drift.py -q
+```
+
+| Feature | PSI | Reading |
+|---|---:|---|
+| `temp_c` | **3.5073** | big shift (rule of thumb: above 0.25) — hotter Jul–Aug weather |
+| `nearby_pumps` | 0.1527 | moderate shift |
+| `staff` | 0.0790 | stable |
+| `price_rs` | 0.0578 | stable |
+| `highway_distance_km` | 0.0378 | stable |
+| `trucks_passing` | 0.0291 | stable |
+
+`temp_c` is the most drifted feature. The `nearby_pumps` value was corrected
+from 0.0898 to 0.1527 after Ops found the original quantile bins collapsed to
+nine; see [the Stage 4 Ops report](docs/ops-stage4.md). The PSI section of
+`reports/findings.yaml` is filled from `reports/psi.json`.
+
 ## Stage 4 — Ops monitoring and handoff
 
 Aryan independently verified all six PSI values from the original DVC-matching
@@ -191,10 +233,9 @@ PYTHONPATH=src python -m mp299_ops.final_check --with-data
 
 The read-only final checker verifies drift evidence, registry/artifact agreement,
 zone MAE, the 15% promotion rule and holdout output. **Exit 2 means pending team
-work.** CI uses `--allow-pending` for preflight and still prints every missing
-output; a green preflight does not mean Stage 4 is complete. Sakshi's v2,
-evaluation/decision fields and holdout CSV are currently pending. No model was
-retrained or promoted by this Ops contribution. See [Stage 4 commands, measured
+work.** At the time of Aryan's handoff, Sakshi's v2, evaluation/decision fields
+and holdout CSV were pending; they are now complete (see the Model Lead
+section below). No model was retrained or promoted by this Ops contribution. See [Stage 4 commands, measured
 handoff values and responsibilities](docs/ops-stage4.md).
 
 Prepared with AI assistance.
@@ -227,13 +268,30 @@ python -m mp299.service_smoke
 CI requires the completed Stage 4 gate, rebuilds the image and smoke-tests the
 selected champion. Course submission still requires each member's own form.
 
+## Final status — 29 November 2026
+
+| Stage | Owner | Status |
+|---|---|---|
+| 1 — data problems, `findings.yaml` data issues | Data Lead (Yash) | done |
+| 2 — cleaning code, tests; MLflow v1 champion | Yash / Sakshi | done |
+| 3 — data contract validation; API + logging + container CI | Yash / Aryan / Sakshi | done |
+| 4 — PSI drift; monitoring and Ops checks; v2 retraining, promotion, holdout | Yash / Aryan / Sakshi | done |
+
+Each member must still submit the course form separately with this repository link.
+
 ## Layout
 
 ```
-params.yaml            settings read by src/mp299/config.py
-src/mp299/             config.py, data_checks.py, explore.py
-tests/                 pytest tests (no CSVs needed)
-reports/findings.yaml  the marking form
+params.yaml              settings read by src/mp299/config.py
+src/mp299/               config, data_checks, cleaning, validation, drift,
+                         train, retrain, champion, service_smoke
+src/mp299_ops/           deployment, prediction_logging, monitoring, final_check
+app/main.py              FastAPI prediction service
+tests/                   pytest tests (no CSVs needed)
+models/                  model_v1.joblib, model_v2.joblib, model.joblib (service)
+predictions/             holdout_predictions.csv (250 rows)
+reports/findings.yaml    the marking form
+reports/psi.json         PSI per numeric feature
+docs/                    model and Ops notes per stage
+k8s/, Dockerfile         deployment manifests and image
 ```
-
-
