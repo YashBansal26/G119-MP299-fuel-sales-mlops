@@ -91,4 +91,10 @@ Six-feature PSI has been independently verified, including a ten-bin fix for
 tied count quantiles. A read-only final checker validates registry/artifact,
 promotion and holdout consistency and explicitly reports incomplete team work.
 See [Stage 4 Ops](ops-stage4.md). Model retraining and selected-model API
-integration remain with the Model and Service leads.
+integration were assigned to the Model and Service leads.
+
+## Final Ops acceptance — 29 November 2026
+
+The Stage 4 role checklist is complete at the repository level: six-feature ten-bin PSI and findings agree, temperature is the most drifted feature, and the monitoring-to-model handoff is documented. The committed [readiness report](../reports/ops-stage4-readiness.json) records a passed check, no pending outputs, raw-data recomputation, champion v2 and 250 matching holdout rows. The [HTTP evidence](../reports/stage4_model_smoke_http.json) records HTTP 200 for health and prediction and identical API, joblib and registry predictions.
+
+The [successful final verification run](https://github.com/YashBansal26/G119-MP299-fuel-sales-mlops/actions/runs/46242415544) on commit `679d16e08fc6fa23c23af0a0db01f7190cbc1e8b` passed the full tests, Kubernetes contract, strict Stage 4 gate, Docker build, readiness and champion HTTP smoke test. This acceptance summary uses existing committed evidence and CI results; it does not claim a fresh raw-data run or live Kubernetes deployment. Individual course submissions remain separate. Documentation prepared with AI assistance.
