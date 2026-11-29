@@ -2,7 +2,7 @@
 
 Owner: Aryan Bansal (`Aryan-bnsl`, S24CSEU1801). Prepared with AI assistance.
 Verified against main `4efa8d4b49b496687180f76eb211748f4eb9163b` on
-29 November 2026 (IST). This is the Ops handoff, not a completed team submission.
+29 November 2026 (IST). This records the original Ops handoff and the final repository readiness update below; individual course submission is separate.
 
 ## Drift verified from the original files
 
@@ -98,9 +98,8 @@ Exit codes: **0** passed, **2** incomplete, **1** inconsistent evidence.
 printing `status: pending` and the missing work. It never suppresses a failed
 consistency check. A green preflight is not a final readiness claim.
 
-Current blockers: registered v2/artifacts, completed model evaluation and
-promotion fields, and `predictions/holdout_predictions.csv` have not arrived.
-The shipped model and registry still consistently select v1. No v2 result,
+Historical blockers at the original Ops handoff: registered v2/artifacts, completed model evaluation and promotion fields, and `predictions/holdout_predictions.csv` had not arrived.
+At that handoff, the shipped model and registry consistently selected v1. No v2 result,
 promotion decision or final holdout artifact is invented.
 
 After Sakshi's commit, Aaryan owns selected-model API integration. If v2 is
@@ -120,7 +119,7 @@ export PYTHONPATH=src
 python -m mp299.drift
 python -m mp299_ops.monitoring
 python -m mp299_ops.final_check --with-data --output reports/ops-stage4-readiness.json
-# Exit 2 is expected until Model lead's outputs arrive.
+# Exit 0 is expected with the completed artifacts and matching original data.
 python -m pytest -q
 python -m mp299_ops.deployment
 python -m mp299.service_smoke
@@ -151,3 +150,9 @@ zyada shift hua. Model ko last 30% rows pe compare karna hai; v2 ka MAE 15%
 kam ho tabhi champion badlega. Checker read-only hai, registry ya model change
 nahi karta. Green CI technical checks dikhata hai; pending model outputs ke
 saath final submission ready nahi bolte.
+
+## Final repository readiness update — 29 November 2026 (IST)
+
+The Model lead's commit `1975cefdd737ff0771f19a36a1a3d38296460701` resolves the historical blockers above. The committed findings select champion v2, with check MAE 2850.265102 L/day versus 4180.815077 for v1 (31.8251% reduction, exceeding the 15% requirement). The README records 250 holdout predictions and a completed readiness gate. The [GitHub Actions run for that commit](https://github.com/YashBansal26/G119-MP299-fuel-sales-mlops/actions/runs/46189206600) concluded successfully.
+
+For the final checkout, use `PYTHONPATH=src python -m mp299_ops.final_check` without `--allow-pending`, followed by the service smoke test and deployment contract checker. The earlier v1 handoff scores and evidence above are historical and preserved. This documentation update is based on committed evidence and CI status, with AI assistance; it does not claim a new local run against the original CSVs or a live Kubernetes deployment. Each member must still complete their own course submission form.
